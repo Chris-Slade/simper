@@ -76,7 +76,7 @@ single_lit_char = _{ !("'" | "\\") ~ ANY }
 
 // The spec defines this as
 //     ident = { ident_start | ident ~ ident_part }
-// but PEST doesn't support left recursion
+// but pest doesn't support left recursion
 
 ident = @{
     ident_start ~ (ident_start | ident_part)*
