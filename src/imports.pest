@@ -1,0 +1,96 @@
+// PEG definition for parsing ES5 import declarations. This should handle most
+// valid JavaScript code, but some simplifications are made:
+//     * Unicode escape sequences are not permitted in identifiers.
+//     * Semicolons are required at the end of import declarations.
+//     * Comment parsing is simplified somewhat
+
+WHITESPACE = _{
+    "\t"
+    | "\u{000b}"
+    | "\u{000c}"
+    | " "
+    | "\u{00A0}"
+    | "\u{FEFF}"
+    | SPACE_SEPARATOR
+    | line_terminator
+}
+
+line_terminator = @{ "\r"? ~ "\n" }
+
+COMMENT = { multi_line_comment | single_line_comment }
+
+multi_line_comment = {
+    "/*" ~ (!"*/" ~ ANY)* ~ "*/"
+}
+
+single_line_comment = {
+    "//" ~ (!line_terminator ~ ANY)*
+}
+
+imports = _{ SOI ~ import_decl* ~ EOI }
+
+import_decl = {
+    "import" ~ (import_clause ~ from_clause | module_spec) ~ ";"
+}
+
+import_clause = {
+    imported_default_binding
+    | name_space_import
+    | named_imports
+    | imported_default_binding ~ "," ~ name_space_import
+    | imported_default_binding ~ "," ~ named_imports
+}
+
+imported_default_binding = { ident }
+
+name_space_import = { "*" ~ "as" ~ ident }
+
+named_imports = {
+    "{" ~ "}"
+    | "{" ~ imports_list ~ "}"
+    | "{" ~ imports_list ~ "," ~ "}"
+}
+
+from_clause = { "from" ~ module_spec }
+
+imports_list = {
+    import_spec ~ ("," ~ import_spec)*
+}
+
+import_spec = _{ ident | ident ~ "as" ~ ident }
+
+module_spec = _{ string_literal }
+
+string_literal = {
+    "\"" ~ double_lit_chars ~ "\""
+    | "'" ~ single_lit_chars ~ "'"
+}
+
+double_lit_chars = @{ double_lit_char* }
+
+double_lit_char = _{ !("\"" | "\\") ~ ANY }
+
+single_lit_chars = @{ single_lit_char* }
+
+single_lit_char = _{ !("'" | "\\") ~ ANY }
+
+// The spec defines this as
+//     ident = { ident_start | ident ~ ident_part }
+// but PEST doesn't support left recursion
+
+ident = @{
+    ident_start ~ (ident_start | ident_part)*
+}
+
+ident_start = _{
+    ID_START
+    | "$"
+    | "_"
+}
+
+ident_part = _{
+    ID_CONTINUE
+    | "$"
+    | "\u{200C}"
+    | "\u{200D}"
+}
