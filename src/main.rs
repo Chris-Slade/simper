@@ -1,37 +1,61 @@
 mod import;
 
+use import::Import;
 use pest::iterators::Pair;
 use pest::Parser;
 use pest_derive::Parser;
-
-use import::Import;
+use std::io::Read;
 
 #[derive(Parser)]
 #[grammar = "imports.pest"]
 struct MyParser;
 
-const TEST: &'static str = "\
-import someDefault, { foo, bar } from 'test2';
-import someDefault from 'test';
-import MyComponent, { StateProps, DispatchProps } from 'test';
-import { default as MyComponent, StateProps, DispatchProps } from 'test';
-import { foo, bar /* important */ } from 'test2'; // test comment
-// test comment 2
-import * as everything from 'test3'; /* inline comment */
-import \"someModule\";
-";
+fn main() {
+    let mut buf = String::new();
+    match std::io::stdin().read_to_string(&mut buf) {
+        Err(e) => {
+            println!("Failed to read stdin: {}", e);
+        }
+        _ => {}
+    }
+    let buf = buf;
+    match format_imports(&buf) {
+        Ok((imports, other_lines)) => {
+            print_imports(imports, other_lines);
+        }
+        Err(e) => {
+            println!("Failed to parse input: {}", e);
+        }
+    }
+}
 
-fn collect_named_imports<'a>(vec: &mut Vec<&'a str>, token: Pair<'a, Rule>) {
-    for token in token.into_inner() {
+fn format_imports(
+    input: &str,
+) -> Result<(Vec<Import>, Vec<&str>), pest::error::Error<Rule>> {
+    let result = MyParser::parse(Rule::imports, input)?;
+    let mut imports: Vec<Import> = Vec::new();
+    let mut import = Import::new();
+    let mut other_lines: Vec<&str> = Vec::new();
+    for token in result {
         match token.as_rule() {
-            Rule::import_spec => {
-                vec.push(token.as_str());
+            Rule::COMMENT => {
+                import.comments.push(token.as_str());
+            }
+            Rule::import_decl => {
+                let formatted = format(token);
+                import.import = Some(formatted);
+                imports.push(import);
+                import = Import::new();
             }
             _ => {
-                collect_named_imports(vec, token);
+                other_lines.push(token.as_str());
             }
         }
     }
+
+    imports.sort();
+
+    Ok((imports, other_lines))
 }
 
 fn format(token: Pair<'_, Rule>) -> String {
@@ -109,31 +133,20 @@ fn format(token: Pair<'_, Rule>) -> String {
     return s;
 }
 
-fn main() {
-    let result = MyParser::parse(Rule::imports, TEST)
-        .unwrap_or_else(|e| panic!("{}", e));
-    let mut imports: Vec<Import> = Vec::new();
-    let mut import = Import::new();
-    let mut other_lines: Vec<&str> = Vec::new();
-    for token in result {
+fn collect_named_imports<'a>(vec: &mut Vec<&'a str>, token: Pair<'a, Rule>) {
+    for token in token.into_inner() {
         match token.as_rule() {
-            Rule::COMMENT => {
-                import.comments.push(token.as_str());
-            }
-            Rule::import_decl => {
-                let formatted = format(token);
-                import.import = Some(formatted);
-                imports.push(import);
-                import = Import::new();
+            Rule::import_spec => {
+                vec.push(token.as_str());
             }
             _ => {
-                other_lines.push(token.as_str());
+                collect_named_imports(vec, token);
             }
         }
     }
+}
 
-    imports.sort();
-
+fn print_imports(imports: Vec<Import>, other_lines: Vec<&str>) {
     for import in imports {
         for comment in import.comments {
             println!("{}", comment);
@@ -242,6 +255,14 @@ mod tests {
     fn test_preserve_double_quotes() {
         assert!(
             format(parse("import { foo } from \"bar\";")).ends_with("\"bar\";")
+        );
+    }
+
+    #[test]
+    fn test_allow_trailing_commas() {
+        assert_format_eq!(
+            "import { a, b, } from 'test';",
+            "import { a, b } from 'test';"
         );
     }
 }

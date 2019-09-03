@@ -1,6 +1,13 @@
 # Simper - A JavaScript/TypeScript Import Sorter
 
 # TODO
-- [ ] Refactor main to be testable
-- [ ] Handle I/O
+- [x] Refactor main to be testable
+- [ ] Integration tests
+- [x] Handle I/O
 - [ ] Pass through non-import lines non-destructively
+- [ ] Proper exit codes
+
+# Limitations
+
+- Simper reads the input into memory in order to parse it. Parsing is done
+using Pest, which doesn't support streaming parsing.
