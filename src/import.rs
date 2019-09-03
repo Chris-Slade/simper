@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 #[derive(Debug)]
 pub struct Import<'a> {
-    pub import: Option<&'a str>,
+    pub import: Option<String>,
     pub comments: Vec<&'a str>,
 }
 

@@ -30,20 +30,28 @@ single_line_comment = {
 imports = _{ SOI ~ import_decl* ~ EOI }
 
 import_decl = {
-    "import" ~ (import_clause ~ from_clause | module_spec) ~ ";"
+    import_keyword ~ (import_clause ~ from_clause | module_spec) ~ semicolon
 }
 
+import_keyword = { "import" }
+
+semicolon = { ";" }
+
 import_clause = {
-    imported_default_binding
-    | name_space_import
-    | named_imports
-    | imported_default_binding ~ "," ~ name_space_import
+    imported_default_binding ~ "," ~ namespace_import
     | imported_default_binding ~ "," ~ named_imports
+    | imported_default_binding
+    | namespace_import
+    | named_imports
 }
 
 imported_default_binding = { ident }
 
-name_space_import = { "*" ~ "as" ~ ident }
+namespace_import = { star ~ as_keyword ~ ident }
+
+star = { "*" }
+
+as_keyword = { "as" }
 
 named_imports = {
     "{" ~ "}"
@@ -51,15 +59,17 @@ named_imports = {
     | "{" ~ imports_list ~ "," ~ "}"
 }
 
-from_clause = { "from" ~ module_spec }
+from_clause = { from_keyword ~ module_spec }
+
+from_keyword = { "from" }
 
 imports_list = {
     import_spec ~ ("," ~ import_spec)*
 }
 
-import_spec = _{ ident | ident ~ "as" ~ ident }
+import_spec = { ident ~ "as" ~ ident | ident }
 
-module_spec = _{ string_literal }
+module_spec = { string_literal }
 
 string_literal = {
     "\"" ~ double_lit_chars ~ "\""
