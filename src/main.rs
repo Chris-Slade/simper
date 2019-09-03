@@ -14,7 +14,7 @@ fn main() {
     let mut buf = String::new();
     match std::io::stdin().read_to_string(&mut buf) {
         Err(e) => {
-            println!("Failed to read stdin: {}", e);
+            eprintln!("Failed to read stdin: {}", e);
         }
         _ => {}
     }
@@ -24,7 +24,7 @@ fn main() {
             print_imports(imports, other_lines);
         }
         Err(e) => {
-            println!("Failed to parse input: {}", e);
+            eprintln!("Failed to parse input: {}", e);
         }
     }
 }
