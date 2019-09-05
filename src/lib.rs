@@ -1,35 +1,15 @@
-mod import;
-
+pub mod import;
 use import::Import;
 use pest::iterators::Pair;
 use pest::Parser;
 use pest_derive::Parser;
-use std::io::Read;
+use std::io;
 
 #[derive(Parser)]
 #[grammar = "imports.pest"]
 struct MyParser;
 
-fn main() {
-    let mut buf = String::new();
-    match std::io::stdin().read_to_string(&mut buf) {
-        Err(e) => {
-            eprintln!("Failed to read stdin: {}", e);
-        }
-        _ => {}
-    }
-    let buf = buf;
-    match format_imports(&buf) {
-        Ok((imports, other_lines)) => {
-            print_imports(imports, other_lines);
-        }
-        Err(e) => {
-            eprintln!("Failed to parse input: {}", e);
-        }
-    }
-}
-
-fn format_imports(
+pub fn format_imports(
     input: &str,
 ) -> Result<(Vec<Import>, Vec<&str>), pest::error::Error<Rule>> {
     let result = MyParser::parse(Rule::imports, input)?;
@@ -147,17 +127,23 @@ fn collect_named_imports<'a>(vec: &mut Vec<&'a str>, token: Pair<'a, Rule>) {
     }
 }
 
-fn print_imports(imports: Vec<Import>, other_lines: Vec<&str>) {
+pub fn print_imports(
+    stream: &mut impl io::Write,
+    imports: Vec<Import>,
+    other_lines: Vec<&str>,
+) -> io::Result<()> {
     for import in imports {
         for comment in import.comments {
-            println!("{}", comment);
+            writeln!(stream, "{}", comment)?;
         }
-        println!("{}", import.import.unwrap());
+        writeln!(stream, "{}", import.import.unwrap())?;
     }
 
     for other_line in other_lines {
-        println!("{}", other_line);
+        writeln!(stream, "{}", other_line)?;
     }
+
+    Ok(())
 }
 
 #[cfg(test)]

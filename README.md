@@ -7,6 +7,8 @@
 - [ ] Pass through non-import lines non-destructively
 - [ ] Proper exit codes
 - [x] Fix extra newline being emitted
+- [ ] Associate comments at the end of a line with the preceding import
+statement, rather than the next one.
 
 # Limitations
 
