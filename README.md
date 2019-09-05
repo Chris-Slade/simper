@@ -6,6 +6,7 @@
 - [x] Handle I/O
 - [ ] Pass through non-import lines non-destructively
 - [ ] Proper exit codes
+- [x] Fix extra newline being emitted
 
 # Limitations
 

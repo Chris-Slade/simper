@@ -47,6 +47,7 @@ fn format_imports(
                 imports.push(import);
                 import = Import::new();
             }
+            Rule::EOI => {}
             _ => {
                 other_lines.push(token.as_str());
             }
