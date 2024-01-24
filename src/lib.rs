@@ -105,10 +105,7 @@ fn format(token: Pair<'_, Rule>) -> String {
             Rule::semicolon => {
                 s.push(';');
             }
-            _ => unreachable!(format!(
-                "Unexpected token when parsing import_decl: {:?}",
-                pair
-            )),
+            _ => unreachable!("Unexpected token when parsing import_decl"),
         }
     }
     return s;

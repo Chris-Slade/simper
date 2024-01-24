@@ -14,7 +14,7 @@ import {  foo,  baz,   bar   } from "test_named_imports";
 const OUTPUT: &'static str = r#"import * as namespace2 from "test_namespace";
 import anotherDefault from "test_default";
 /* single quotes */
-import otherDefault, { a bar, c } from 'test_default_and_named';
+import otherDefault, { a, bar, c } from 'test_default_and_named';
 // double quotes
 import someDefault, * as namespace from "test_default_and_namespace";
 import { bar, baz, foo } from "test_named_imports";
